@@ -58,8 +58,8 @@ dir "%CD%" 2>&1 & echo --- & echo probe> "%CD%\probe.txt" 2>&1 & dir "%CD%\probe
 | 命令  | 输出  |
 | --- | --- |
 | `dir "%CD%" 2>&1` | `�ܾ����ʡ�` + 换行 |
-| `echo ---` | `---` + nothing（存疑） |
-| `echo probe> "%CD%\probe.txt" 2>&1` | `` + 换行（存疑） |
+| `echo ---` | `---` + 换行（存疑） |
+| `echo probe> "%CD%\probe.txt" 2>&1` | `` （无输出）（存疑） |
 | `dir "%CD%\probe.txt" 2>&1` | `�ܾ����ʡ�` + 换行 |
 
 我目前不能确定`echo ---`与`echo probe> "%CD%\probe.txt" 2&1`这两个命令的输出具体是什么。当我只从 Windows Node 的对话界面中复制命令输出的第2、3行时，我得到的是：
