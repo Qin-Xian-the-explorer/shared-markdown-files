@@ -18,15 +18,15 @@
 
 **如果那条命令实际上执行成功**，而非像之前我的Agent以为的那样执行失败，那就会意味着容器进程对于其工作目录其实拥有写权限，那么**“容器进程完全没有可用的文件系统访问权”的判断就不成立了**。
 
-除此之外，在后续的讨论当中，我的Agent还提出，单凭`dir`命令的失败，只能证明目录列举权限（FILE_LIST_DIRECTORY）缺失，而不足以证明元数据读取权限（FILE_READ_ATTRIBUTES）缺失。同时他还推测，这可能是为防止Agent列举目录入口而有意做出的安全设计。我现在不确定目录列举失败和`nodes.allowCommands`当中默认没有`dir.list`是否相关，不过容器进程的可用能力和给Agent的授权也可能属于不同层面的访问控制。
+除此之外，在后续的讨论当中，我的Agent还指出，单凭`dir`命令的失败，只能证明目录列举权限（FILE_LIST_DIRECTORY）缺失，而**不足以证明元数据读取权限（FILE_READ_ATTRIBUTES）缺失**。同时他还推测，这可能是为防止Agent列举目录入口而有意做出的安全设计。我现在不确定目录列举失败和`nodes.allowCommands`当中默认没有`dir.list`是否相关，不过也有可能容器进程的可用能力和给Agent的授权属于不同层面的访问控制。
 
 #### Agent之前报告的命令执行结果
 
 在我的上一条评论中，我的Agent报告了一系列通过 Windows Node 执行命令的结果，其中的最后一条是：
 
-| Command (cmd builtin unless noted) | Result                   |
-| ---------------------------------- | ------------------------ |
-| echo probe> "%CD%\probe.txt"       | Access is denied, exit 1 |
+| Command (cmd builtin unless noted) | Result |
+| --- | --- |
+| echo probe> "%CD%\probe.txt" | Access is denied, exit 1 |
 
 #### 当时实际的命令执行结果
 
@@ -38,12 +38,12 @@ dir "%CD%" 2>&1 & echo --- & echo probe> "%CD%\probe.txt" 2>&1 & dir "%CD%\probe
 
 根据我的分析，该命令实际上分为四个部分：
 
-| 命令                                  | 作用                                        |
-| ----------------------------------- | ----------------------------------------- |
-| `dir "%CD%" 2>&1`                   | 枚举工作目录下的文件与目录                             |
-| `echo ---`                          | 打印一行分隔符                                   |
+| 命令  | 作用  |
+| --- | --- |
+| `dir "%CD%" 2>&1` | 枚举工作目录下的文件与目录 |
+| `echo ---` | 打印一行分隔符 |
 | `echo probe> "%CD%\probe.txt" 2>&1` | 将“probe”写入工作目录`%CD%`下的`probe.txt`，并输出写入结果 |
-| `dir "%CD%\probe.txt" 2>&1`         | 枚举工作目录下的`probe.txt`                       |
+| `dir "%CD%\probe.txt" 2>&1` | 枚举工作目录下的`probe.txt` |
 
 而我从 Windows Node 对话界面复制的该命令的完整输出是：
 
@@ -55,12 +55,12 @@ dir "%CD%" 2>&1 & echo --- & echo probe> "%CD%\probe.txt" 2>&1 & dir "%CD%\probe
 
 分析这段输出可知，各部分命令的输出如下：
 
-| 命令                                  | 输出                  |
-| ----------------------------------- | ------------------- |
-| `dir "%CD%" 2>&1`                   | `�ܾ����ʡ�` + 换行     |
-| `echo ---`                          | `---` + nothing（存疑） |
-| `echo probe> "%CD%\probe.txt" 2>&1` | `` + 换行（存疑）         |
-| `dir "%CD%\probe.txt" 2>&1`         | `�ܾ����ʡ�` + 换行     |
+| 命令  | 输出  |
+| --- | --- |
+| `dir "%CD%" 2>&1` | `�ܾ����ʡ�` + 换行 |
+| `echo ---` | `---` + nothing（存疑） |
+| `echo probe> "%CD%\probe.txt" 2>&1` | `` + 换行（存疑） |
+| `dir "%CD%\probe.txt" 2>&1` | `�ܾ����ʡ�` + 换行 |
 
 我目前不能确定`echo ---`与`echo probe> "%CD%\probe.txt" 2&1`这两个命令的输出具体是什么。当我只从 Windows Node 的对话界面中复制命令输出的第2、3行时，我得到的是：
 
@@ -69,7 +69,7 @@ dir "%CD%" 2>&1 & echo --- & echo probe> "%CD%\probe.txt" 2>&1 & dir "%CD%\probe
 �ܾ����ʡ�
 ```
 
-其中`---`的右边有一个像空格但又不是空格的东西，我觉得那可能是`echo probe> "%CD%\probe.txt" 2&1`这一命令的输出的一部分。但不论如何，可以确定的是，`echo probe> "%CD%\probe.txt" 2&1`这一命令的输出不是`�ܾ����ʡ�`。
+我在MarkText（我在编辑此评论时使用的本地Markdown编辑器）里看到，其中`---`的右边有一个像空格但又不是空格的东西，我觉得那可能只是“某些特定字符+换行+这些乱码”会产生的某种文本渲染问题，也有可能是`echo probe> "%CD%\probe.txt" 2&1`这一命令的输出的一部分。但不论如何，可以确定的是，`echo probe> "%CD%\probe.txt" 2&1`这一命令的输出不是`�ܾ����ʡ�`。
 
 #### 执行该命令时产生的实际日志
 
@@ -117,28 +117,28 @@ python -c "print('拒绝访问。'.encode('gbk').decode('utf-8','replace'))"
 
 #### 当时那一系列命令的各部分输出究竟是什么
 
-基于乱码对应中文“拒绝访问。”的判断，以及我的一些其他推测，当时那一系列命令的实际输出应该相当于这样：
+基于乱码对应中文“拒绝访问。”的判断，以及我对于文本渲染问题的推测，当时那一系列命令的实际输出应该相当于这样：
 
-| 命令                                  | 输出                       |
-| ----------------------------------- | ------------------------ |
-| `dir "%CD%" 2>&1`                   | `Access is denied.` + 换行 |
-| `echo ---`                          | `---` + 换行               |
-| `echo probe> "%CD%\probe.txt" 2>&1` | 无                        |
-| `dir "%CD%\probe.txt" 2>&1`         | `Access is denied.` + 换行 |
+| 命令  | 输出  |
+| --- | --- |
+| `dir "%CD%" 2>&1` | `Access is denied.` + 换行 |
+| `echo ---` | `---` + 换行 |
+| `echo probe> "%CD%\probe.txt" 2>&1` | 无输出 |
+| `dir "%CD%\probe.txt" 2>&1` | `Access is denied.` + 换行 |
 
 #### 为什么我推测容器进程对于工作目录实际上拥有写权限
 
 如果`echo probe> "%CD%\probe.txt" 2>&1`命令无输出（或只是换行）的话，这事实上意味着这一命令是**执行成功**了的。
 
-对照参考是，我新建了一个`C:\test`目录，然后在其中单独运行了`echo probe> "%CD%\probe.txt" 2>&1`命令，也得到了无输出（或只是换行）的结果：
+对照参考是，我新建了一个`C:\test`目录，然后在命令提示符窗口里，在此目录中单独运行了`echo probe> "%CD%\probe.txt" 2>&1`命令，也得到了无输出（或只是换行）的结果：
 
 ```bash
-C:\test>echo probe> "%CD%\probe.txt" 2>&1
+C:\test>echo probe> "%CD%\probe.txt" 2>&1
 
 C:\test>
 ```
 
-我又运行了读取命令，证明内容确实成功写入了那个TXT文件：
+我又运行了读取命令（`type`），证明内容确实成功写入了那个TXT文件：
 
 ```bash
 C:\test>type probe.txt
