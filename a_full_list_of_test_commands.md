@@ -20,7 +20,7 @@ Please note that the results may vary in a different environment.
 
 ## Test Commands
 
-### `hostname` and related commands
+### `hostname` and its variations
 
 | Command                                                              | Result     | Output                       | Output on my computer | Explanation for the output on my computer                                                                             |
 | -------------------------------------------------------------------- | ---------- | ---------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -65,7 +65,7 @@ python3 -c "a=('春绿'.encode('gbk').decode('utf-8','replace')); b='����
 
 The expected output is "True", which means they're exactly equivalent.
 
-### `whoami` and related commands
+### `whoami` and its variations
 
 | Command                               | Result     | Output                        | Output on my computer | Explanation for the output on my computer                               |
 | ------------------------------------- | ---------- | ----------------------------- | --------------------- | ----------------------------------------------------------------------- |
@@ -74,14 +74,14 @@ The expected output is "True", which means they're exactly equivalent.
 | `C:\Windows\System32\whoami.exe`      | ❌Failed    | Access is denied.             | �ܾ����ʡ�              | The garbled characters are equivalent to the Chinese of "Access is denied." |
 | `C:\Windows\System32\whoami.exe 2>&1` | ❌Failed    | Access is denied.             | �ܾ����ʡ�              | The same as above                                                       |
 
-### `ipconfig` and related commands
+### `ipconfig` and its variations
 
 | Command         | Result     | Output                                                    | Output on my computer                             | Explanation for the output on my computer                                   |
 | --------------- | ---------- | --------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------- |
 | `ipconfig`      | ❌Failed    | Access is denied.                                         | �ܾ����ʡ�                                          | The garbled characters are equivalent to the Chinese of "Access is denied." |
 | `ipconfig 2>&1` | ✅Succeeded | The complete information of related network configuration | Normal output (the Chinese part is still garbled) | Normal output that starts with"Windows IP 配置" (Windows IP Configuration)    |
 
-### `powershell.exe` and related commands
+### `powershell.exe` and its variations
 
 | Command                                                   | Result     | Output              | Output on my computer | Explanation for the output on my computer                               |
 | --------------------------------------------------------- | ---------- | ------------------- | --------------------- | ----------------------------------------------------------------------- |
